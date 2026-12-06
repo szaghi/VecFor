@@ -2,7 +2,6 @@
    ground, ink, mesh, link, action, carp. Contrast on the grounds they are used on: text 14.8:1 / 15.8:1, links
    6.2:1 / 8.3:1 (#a82222 on washi, #ff8787 at night), buttons 7.2:1 / 7.0:1, the carp 4.7:1 / 6.9:1. No gradients
    and no halo behind the logo: the ink carries it. The figures are drawn in the same ink, on washi cards. */
-@import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap');
 
 :root {
   --vp-c-bg: #f3ede1;
@@ -24,8 +23,6 @@
   --vp-home-hero-name-color: #1f1a1a;
   --vp-home-hero-name-background: none;
   --vp-home-hero-image-background-image: none;
-  --vp-font-family-base: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --vp-font-family-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --vecfor-carp: #c92a2a;
   --vecfor-focus: #1f1a1a;
   --vecfor-shadow: 0 1px 0 #ddd4c3;
@@ -54,12 +51,12 @@
   --vecfor-shadow: 0 1px 0 #2a2123;
 }
 
-/* the name in the hero and the nav: Shippori Mincho 800, tracked wide, as in the family */
+/* the name in the hero and the nav: IBM Plex Sans 560, as in the family */
 .VPHero .name,
 .VPNavBarTitle .title {
-  font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  font-family: var(--sumi-font-display);
+  font-weight: var(--sumi-font-display-weight);
+  letter-spacing: var(--sumi-font-display-tracking);
 }
 
 /* keyboard focus: a solid 2px ring with 2px of ground */
