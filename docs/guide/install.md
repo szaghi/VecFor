@@ -50,12 +50,14 @@ with its expected output, extracted and run by `fobis doctests`.
 
 ### VecFor in a FoBiS project
 
-Declare it in the `fobos` of your project and let FoBiS fetch it, with PENF:
+Declare it in the `fobos` of your project, PENF first (`fobis fetch` does not fetch the dependencies of a
+dependency), and let FoBiS fetch them:
 
 ```ini
 [dependencies]
 deps_dir = src/third_party
-VecFor   = https://github.com/szaghi/VecFor
+PENF     = https://github.com/szaghi/PENF :: branch=master
+VecFor   = https://github.com/szaghi/VecFor :: branch=master
 ```
 
 ```bash
