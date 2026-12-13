@@ -1,0 +1,24 @@
+# The VecFor tests that fail with LFortran, read by scripts/ci/matrix.sh: `name  category  note`.
+# A test that fails and is not listed is a regression; a listed one that passes is fixed: remove it.
+#
+# With LFortran's main at 0.69.0-1421-g4c7b34fa2 (ghcr.io/szaghi/fortran-toolchains:lfortran-0.69-lite) the library does
+# not compile: fma_RPP uses ieee_fma (Fortran 2018), missing from LFortran's ieee_arithmetic (lfortran/lfortran#15739).
+# Since fobis does not link when a compilation fails, CI reports the build failure and runs no test.
+#
+# Measured behind it, with ieee_fma replaced by a*b+c in a scratch copy (each test compiled on its own): 752/761 pass.
+# vecfor_test_accurate_products fails there because of the replacement itself (it tests the single rounding of fma), so
+# it is not listed. The 8 below are not LFortran bugs:
+#   - doctest-3 uses `0._RPP` in a program that only uses vecfor_<KIND>, where RPP is a renamed, default-private local
+#     name of PENF's kind (vecfor_RPP.INC: `use penf, only : RPP=>R8P`, then `private`, no `public :: RPP`). gfortran
+#     exports it, LFortran does not. VecFor #25.
+#   - doctest-30's .result in src/tests is stale: the docstring of printf says `+1.0, +1.0, +0.0`, which gfortran 16.2
+#     and LFortran both print; the snapshot still has `+0.1E+1, ...` (ci.yml regenerates the doctests, this job does not).
+#     VecFor #24.
+vecfor_R4P-doctest-3    private-rpp     #25: RPP not public in vecfor_R4P; gfortran accepts it
+vecfor_R8P-doctest-3    private-rpp     #25: RPP not public in vecfor_R8P; gfortran accepts it
+vecfor_R16P-doctest-3   private-rpp     #25: RPP not public in vecfor_R16P; gfortran accepts it
+vecfor_RPP-doctest-3    private-rpp     #25: RPP not public in vecfor_RPP; gfortran accepts it
+vecfor_R4P-doctest-30   stale-snapshot  #24: .result older than the docstring; fails on any compiler
+vecfor_R8P-doctest-30   stale-snapshot  #24: .result older than the docstring; fails on any compiler
+vecfor_R16P-doctest-30  stale-snapshot  #24: .result older than the docstring; fails on any compiler
+vecfor_RPP-doctest-30   stale-snapshot  #24: .result older than the docstring; fails on any compiler

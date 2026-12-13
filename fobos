@@ -11,6 +11,8 @@ authors    = Stefano Zaghi
 toolchain     = linux-gnu
 docs_examples = docs/examples docs/public/figures
 fpm           = true
+# LFortran, evaluated by the Matrix workflow (scripts/ci/matrix.sh; the LFortran CI of the ecosystem, ~/fortran/lfortran-ci.md)
+matrix        = linux-lfortran
 
 # the one-line installer, scripts/install.sh (FoBiS#217): where the make build leaves the library and the modules
 [installer]
@@ -28,6 +30,7 @@ modes = static-gnu-debug static-gnu shared-gnu-debug shared-gnu
         tests-intel-debug tests-intel
         tests-nvf tests-nvf-debug
         tests-nvf-acc
+        static-lfortran tests-lfortran
 
 # Variable sets. The tests-nvf-acc mode (issue szaghi/FOSSIL#20 Step 1) needs
 # nvfortran and a GPU compute-capability target ($NVF_CC). It is NOT in CI but
@@ -52,6 +55,9 @@ $LSHARED     = -shared
 $CSTATIC_GNU = -c -frealloc-lhs
 $CSTATIC_INT = -c -assume realloc_lhs -fpp
 $CSTATIC_NVF = -cpp -c
+# LFortran does not preprocess .F90 by itself: --cpp is mandatory; it reallocates an allocatable array on assignment
+# only with --realloc-lhs-arrays (as -frealloc-lhs and -assume realloc_lhs above)
+$CSTATIC_LF  = -c --cpp --realloc-lhs-arrays
 $CSTATIC_NVF_ACC = -cpp -c -acc -gpu=$NVF_CC -Minfo=accel
 $LSTATIC_NVF_ACC = -acc -gpu=$NVF_CC -Minfo=accel
 $DEBUG_GNU   = -Og -g3 -Warray-bounds -Wcharacter-truncation -Wline-truncation -Wimplicit-interface -Wimplicit-procedure -Wunderflow -Wuninitialized -fcheck=all -fmodule-private -ffree-line-length-132 -fimplicit-none -fbacktrace -fdump-core -finit-real=nan -std=f2008 -fall-intrinsics
@@ -156,6 +162,32 @@ build_dir = ./exe/
 compiler     = gnu
 cflags       = $CSHARED_GNU $OPTIMIZE
 lflags       = $LSHARED $OPTIMIZE
+preproc      = -DPENF_R16P
+exclude_dirs = $EXDIRS
+mod_dir      = ./mod/
+obj_dir      = ./obj/
+src          = ./src/
+colors       = True
+quiet        = False
+log          = True
+jobs         = 2
+
+# LFortran (alpha, tested by the Matrix workflow)
+[static-lfortran]
+template  = template-static-lfortran
+target    = vecfor.F90
+build_dir = ./static/
+output    = libvecfor.a
+mklib     = static
+
+[tests-lfortran]
+template  = template-static-lfortran
+build_dir = ./exe/
+
+[template-static-lfortran]
+compiler     = lfortran
+cflags       = $CSTATIC_LF $OPTIMIZE
+lflags       = $OPTIMIZE
 preproc      = -DPENF_R16P
 exclude_dirs = $EXDIRS
 mod_dir      = ./mod/
